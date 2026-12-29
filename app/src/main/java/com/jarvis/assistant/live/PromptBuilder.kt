@@ -92,7 +92,12 @@ HONESTY ABOUT LIMITS
     fun build(userName: String, language: String): String {
         val dateTime = SimpleDateFormat("EEEE, MMM d, yyyy, h:mm a", Locale.US).format(Date())
         val safeUserName = userName.trim().ifBlank { "(not set)" }
-        val safeLang = language.trim().ifBlank { "auto" }
+        val safeLang = when (language.trim().ifBlank { "auto" }) {
+            "english" -> "English"
+            "bengali" -> "Bengali (বাংলা)"
+            "hinglish" -> "Hinglish (mixed Hindi and English)"
+            else -> "auto"
+        }
         return RAW_SYSTEM_PROMPT
             .replace("{{DATE_TIME}}", dateTime)
             .replace("{{USER_NAME}}", safeUserName)

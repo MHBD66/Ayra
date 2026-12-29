@@ -57,6 +57,10 @@ class ToolDispatcher(
             return recordAndReturn(name, fail("cancelled", "Stopped by user."))
         }
 
+        checkToolPolicy(name)?.let { blocked ->
+            return recordAndReturn(name, blocked)
+        }
+
         if (name != "task_done" && stepsUsed >= MAX_STEPS) {
             return recordAndReturn(
                 name,
@@ -96,6 +100,23 @@ class ToolDispatcher(
     }
 
     fun getAuditSnapshot(): List<AuditEntry> = synchronized(auditLog) { auditLog.toList() }
+
+    private fun checkToolPolicy(name: String): JsonObject? {
+        if (name in SCREEN_TOOLS && !prefs.isScreenControlEnabled()) {
+            return fail("tool_disabled", "Screen control is off in tool permissions.")
+        }
+        return when (name) {
+            "type_text" if !prefs.isTypeTextEnabled() ->
+                fail("tool_disabled", "Text entry is off in tool permissions.")
+            "open_app" if !prefs.isOpenAppEnabled() ->
+                fail("tool_disabled", "Opening apps is off in tool permissions.")
+            "open_url" if !prefs.isOpenUrlEnabled() ->
+                fail("tool_disabled", "Opening links is off in tool permissions.")
+            "call_contact" if !prefs.isCallContactEnabled() ->
+                fail("tool_disabled", "Calling contacts is off in tool permissions.")
+            else -> null
+        }
+    }
 
     private fun executeTool(name: String, args: JsonObject): JsonObject {
         return when (name) {
@@ -219,6 +240,9 @@ class ToolDispatcher(
     }
 
     companion object {
+        private val SCREEN_TOOLS = setOf(
+            "inspect_screen", "tap", "type_text", "scroll", "press_key", "wait"
+        )
         private const val MAX_STEPS = 25
         private const val TOOL_TIMEOUT_SECONDS = 5L
         private const val MAX_AUDIT_ENTRIES = 50

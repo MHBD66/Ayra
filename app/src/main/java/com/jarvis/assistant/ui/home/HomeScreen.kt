@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.jarvis.assistant.data.TranscriptEntry
 import com.jarvis.assistant.ui.orb.JarvisOrb
 import com.jarvis.assistant.ui.orb.OrbState
 import com.jarvis.assistant.ui.theme.JarvisTypography
@@ -44,6 +45,8 @@ fun HomeScreen(
     audioLevel: Float,
     hasApiKey: Boolean,
     transientError: String?,
+    captionsEnabled: Boolean,
+    transcript: List<TranscriptEntry>,
     onOrbTap: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
@@ -122,6 +125,20 @@ fun HomeScreen(
                     )
                     .padding(horizontal = 12.dp, vertical = 8.dp)
             )
+
+            if (captionsEnabled && effectiveState != OrbState.STANDBY && transcript.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = transcript.takeLast(2).joinToString("\n") { entry ->
+                        "${entry.role.label()}: ${entry.text}"
+                    },
+                    style = JarvisTypography.bodyLight,
+                    color = palette.secondary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 4,
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
+            }
         }
 
         if (debugVisible) {

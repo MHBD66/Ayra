@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import com.jarvis.assistant.data.JarvisPreferences
+import com.jarvis.assistant.data.TranscriptEntry
 import com.jarvis.assistant.live.LiveVoiceSession
 import com.jarvis.assistant.tools.ToolDispatcher
 import com.jarvis.assistant.ui.orb.OrbState
@@ -52,6 +53,11 @@ class JarvisController private constructor(context: Context) {
 
     private val _phoneTaskRunning = MutableStateFlow(false)
     val phoneTaskRunning: StateFlow<Boolean> = _phoneTaskRunning.asStateFlow()
+
+    private val _transcript = MutableStateFlow<List<TranscriptEntry>>(emptyList())
+    val transcript: StateFlow<List<TranscriptEntry>> = _transcript.asStateFlow()
+
+    private val transcriptLock = Any()
 
     @Volatile
     private var activeSession: LiveVoiceSession? = null
@@ -130,6 +136,39 @@ class JarvisController private constructor(context: Context) {
         }
     }
 
+    fun clearTranscript() {
+        synchronized(transcriptLock) {
+            _transcript.value = emptyList()
+        }
+    }
+
+    fun getAuditSnapshot(): List<ToolDispatcher.AuditEntry> = toolDispatcher.getAuditSnapshot()
+
+    /**
+     * Gemini Live streams partial transcriptions of the same turn; replace the previous
+     * same-role entry when the new text extends or shortens it instead of duplicating lines.
+     */
+    private fun appendTranscript(entry: TranscriptEntry) {
+        if (entry.text.isBlank()) return
+        synchronized(transcriptLock) {
+            val current = _transcript.value.toMutableList()
+            val last = current.lastOrNull()
+            if (last != null &&
+                last.role == entry.role &&
+                entry.timestampMs - last.timestampMs <= TRANSCRIPT_MERGE_WINDOW_MS &&
+                (entry.text.startsWith(last.text) || last.text.startsWith(entry.text))
+            ) {
+                current[current.lastIndex] = last.copy(text = entry.text, timestampMs = entry.timestampMs)
+            } else {
+                current.add(entry)
+                while (current.size > MAX_TRANSCRIPT_ENTRIES) {
+                    current.removeAt(0)
+                }
+            }
+            _transcript.value = current
+        }
+    }
+
     private fun onWakePhraseDetected() {
         micExecutor.execute {
             wakeWordEngine.stopSync()
@@ -162,7 +201,8 @@ class JarvisController private constructor(context: Context) {
                 }
             },
             onError = { err -> showTransientError(err) },
-            onSessionFinished = { handleSessionFinished() }
+            onSessionFinished = { handleSessionFinished() },
+            onTranscript = { entry -> appendTranscript(entry) }
         )
         activeSession = session
         session.start()
@@ -203,6 +243,9 @@ class JarvisController private constructor(context: Context) {
     }
 
     companion object {
+        private const val MAX_TRANSCRIPT_ENTRIES = 100
+        private const val TRANSCRIPT_MERGE_WINDOW_MS = 15_000L
+
         @Volatile
         private var instance: JarvisController? = null
 

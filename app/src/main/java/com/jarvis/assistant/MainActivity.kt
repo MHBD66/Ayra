@@ -48,7 +48,10 @@ import com.jarvis.assistant.service.JarvisController
 import com.jarvis.assistant.ui.home.HomeScreen
 import com.jarvis.assistant.ui.settings.AccessibilityExplainerView
 import com.jarvis.assistant.ui.settings.ApiKeyEntryView
+import com.jarvis.assistant.ui.settings.IdentitySettingsView
 import com.jarvis.assistant.ui.settings.SettingsScreen
+import com.jarvis.assistant.ui.settings.ToolPermissionsView
+import com.jarvis.assistant.ui.settings.TranscriptView
 import com.jarvis.assistant.ui.settings.VoicePickerScreen
 import com.jarvis.assistant.ui.theme.JarvisTheme
 import com.jarvis.assistant.ui.theme.JarvisTypography
@@ -60,8 +63,11 @@ class MainActivity : ComponentActivity() {
         HOME,
         SETTINGS,
         API_KEY,
+        IDENTITY,
         VOICE_PICKER,
-        ACCESSIBILITY_EXPLAINER
+        ACCESSIBILITY_EXPLAINER,
+        TOOL_PERMISSIONS,
+        TRANSCRIPT
     }
 
     private lateinit var controller: JarvisController
@@ -87,13 +93,31 @@ class MainActivity : ComponentActivity() {
             val maskedKey by controller.prefs.maskedApiKeyFlow.collectAsState()
             val selectedVoice by controller.prefs.voiceFlow.collectAsState()
             val wakeWordEnabled by controller.prefs.wakeWordEnabledFlow.collectAsState()
+            val userName by controller.prefs.userNameFlow.collectAsState()
+            val language by controller.prefs.languageFlow.collectAsState()
+            val captionsEnabled by controller.prefs.captionsEnabledFlow.collectAsState()
+            val screenControl by controller.prefs.screenControlEnabledFlow.collectAsState()
+            val typeText by controller.prefs.typeTextEnabledFlow.collectAsState()
+            val openApp by controller.prefs.openAppEnabledFlow.collectAsState()
+            val openUrl by controller.prefs.openUrlEnabledFlow.collectAsState()
+            val callContact by controller.prefs.callContactEnabledFlow.collectAsState()
+            val transcript by controller.transcript.collectAsState()
             val transientError by controller.transientError.collectAsState()
+
+            val disabledToolCount = listOf(
+                screenControl, typeText, openApp, openUrl, callContact
+            ).count { !it }
 
             var route by remember { mutableStateOf(Route.HOME) }
 
             BackHandler(enabled = route != Route.HOME) {
                 route = when (route) {
-                    Route.API_KEY, Route.VOICE_PICKER, Route.ACCESSIBILITY_EXPLAINER -> Route.SETTINGS
+                    Route.API_KEY,
+                    Route.IDENTITY,
+                    Route.VOICE_PICKER,
+                    Route.ACCESSIBILITY_EXPLAINER,
+                    Route.TOOL_PERMISSIONS,
+                    Route.TRANSCRIPT -> Route.SETTINGS
                     Route.SETTINGS -> Route.HOME
                     Route.HOME -> Route.HOME
                 }
@@ -115,17 +139,25 @@ class MainActivity : ComponentActivity() {
                                 audioLevel = audioLevel,
                                 hasApiKey = hasApiKey,
                                 transientError = transientError,
+                                captionsEnabled = captionsEnabled,
+                                transcript = transcript,
                                 onOrbTap = { controller.toggleManualSession() },
                                 onOpenSettings = { route = Route.SETTINGS }
                             )
 
                             Route.SETTINGS -> SettingsScreen(
                                 maskedApiKey = maskedKey,
+                                userName = userName,
+                                language = language,
                                 selectedVoice = selectedVoice,
                                 wakeWordEnabled = wakeWordEnabled,
                                 isDarkTheme = isDark,
+                                captionsEnabled = captionsEnabled,
+                                disabledToolCount = disabledToolCount,
+                                transcriptCount = transcript.size,
                                 onBack = { route = Route.HOME },
                                 onOpenApiKey = { route = Route.API_KEY },
+                                onOpenIdentity = { route = Route.IDENTITY },
                                 onOpenVoicePicker = { route = Route.VOICE_PICKER },
                                 onToggleWakeWord = { enabled ->
                                     controller.prefs.setWakeWordEnabled(enabled)
@@ -134,9 +166,14 @@ class MainActivity : ComponentActivity() {
                                 onToggleTheme = { dark ->
                                     controller.prefs.setDarkTheme(dark)
                                 },
+                                onToggleCaptions = { enabled ->
+                                    controller.prefs.setCaptionsEnabled(enabled)
+                                },
                                 onOpenPhoneControlExplainer = {
                                     route = Route.ACCESSIBILITY_EXPLAINER
-                                }
+                                },
+                                onOpenToolPermissions = { route = Route.TOOL_PERMISSIONS },
+                                onOpenTranscript = { route = Route.TRANSCRIPT }
                             )
 
                             Route.API_KEY -> ApiKeyEntryView(
@@ -151,6 +188,14 @@ class MainActivity : ComponentActivity() {
                                 onCancel = { route = Route.SETTINGS }
                             )
 
+                            Route.IDENTITY -> IdentitySettingsView(
+                                userName = userName,
+                                language = language,
+                                onNameChange = { controller.prefs.setUserName(it) },
+                                onLanguageChange = { controller.prefs.setLanguage(it) },
+                                onBack = { route = Route.SETTINGS }
+                            )
+
                             Route.VOICE_PICKER -> VoicePickerScreen(
                                 prefs = controller.prefs,
                                 selectedVoice = selectedVoice,
@@ -159,6 +204,27 @@ class MainActivity : ComponentActivity() {
                             )
 
                             Route.ACCESSIBILITY_EXPLAINER -> AccessibilityExplainerView(
+                                onBack = { route = Route.SETTINGS }
+                            )
+
+                            Route.TOOL_PERMISSIONS -> ToolPermissionsView(
+                                screenControl = screenControl,
+                                typeText = typeText,
+                                openApp = openApp,
+                                openUrl = openUrl,
+                                callContact = callContact,
+                                auditEntries = controller.getAuditSnapshot(),
+                                onScreenControlChange = { controller.prefs.setScreenControlEnabled(it) },
+                                onTypeTextChange = { controller.prefs.setTypeTextEnabled(it) },
+                                onOpenAppChange = { controller.prefs.setOpenAppEnabled(it) },
+                                onOpenUrlChange = { controller.prefs.setOpenUrlEnabled(it) },
+                                onCallContactChange = { controller.prefs.setCallContactEnabled(it) },
+                                onBack = { route = Route.SETTINGS }
+                            )
+
+                            Route.TRANSCRIPT -> TranscriptView(
+                                transcript = transcript,
+                                onClear = { controller.clearTranscript() },
                                 onBack = { route = Route.SETTINGS }
                             )
                         }

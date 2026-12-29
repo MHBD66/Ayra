@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -31,20 +33,29 @@ import com.jarvis.assistant.ui.theme.JarvisTypography
 import com.jarvis.assistant.ui.theme.LocalJarvisPalette
 
 /**
- * Full-screen left-aligned monochrome settings with exactly 5 rows separated by 1 px hairlines.
+ * Full-screen left-aligned monochrome settings.
  */
 @Composable
 fun SettingsScreen(
     maskedApiKey: String,
+    userName: String,
+    language: String,
     selectedVoice: String,
     wakeWordEnabled: Boolean,
     isDarkTheme: Boolean,
+    captionsEnabled: Boolean,
+    disabledToolCount: Int,
+    transcriptCount: Int,
     onBack: () -> Unit,
     onOpenApiKey: () -> Unit,
+    onOpenIdentity: () -> Unit,
     onOpenVoicePicker: () -> Unit,
     onToggleWakeWord: (Boolean) -> Unit,
     onToggleTheme: (Boolean) -> Unit,
-    onOpenPhoneControlExplainer: () -> Unit
+    onToggleCaptions: (Boolean) -> Unit,
+    onOpenPhoneControlExplainer: () -> Unit,
+    onOpenToolPermissions: () -> Unit,
+    onOpenTranscript: () -> Unit
 ) {
     val palette = LocalJarvisPalette.current
     val context = LocalContext.current
@@ -69,15 +80,14 @@ fun SettingsScreen(
             .fillMaxSize()
             .background(palette.background)
             .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
         SettingsTopBar(title = "settings", backLabel = "done", onBack = onBack)
 
-        Spacer(modifier = Modifier.height(24.dp))
-
+        Spacer(modifier = Modifier.height(20.dp))
         HairlineDivider()
 
-        // Row 1 - api key
         SettingsActionRow(
             label = "api key",
             value = maskedApiKey,
@@ -85,7 +95,20 @@ fun SettingsScreen(
         )
         HairlineDivider()
 
-        // Row 2 - voice
+        SettingsActionRow(
+            label = "name",
+            value = userName.trim().ifBlank { "not set" },
+            onClick = onOpenIdentity
+        )
+        HairlineDivider()
+
+        SettingsActionRow(
+            label = "language",
+            value = language,
+            onClick = onOpenIdentity
+        )
+        HairlineDivider()
+
         SettingsActionRow(
             label = "voice",
             value = selectedVoice.lowercase(),
@@ -93,7 +116,6 @@ fun SettingsScreen(
         )
         HairlineDivider()
 
-        // Row 3 - wake word
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -117,7 +139,6 @@ fun SettingsScreen(
         }
         HairlineDivider()
 
-        // Row 4 - theme
         SettingsActionRow(
             label = "theme",
             value = if (isDarkTheme) "black" else "white",
@@ -125,11 +146,31 @@ fun SettingsScreen(
         )
         HairlineDivider()
 
-        // Row 5 - phone control
+        SettingsActionRow(
+            label = "captions",
+            value = if (captionsEnabled) "on" else "off",
+            onClick = { onToggleCaptions(!captionsEnabled) }
+        )
+        HairlineDivider()
+
         SettingsActionRow(
             label = "phone control",
             value = if (accessibilityOn) "on" else "off",
             onClick = onOpenPhoneControlExplainer
+        )
+        HairlineDivider()
+
+        SettingsActionRow(
+            label = "tool permissions",
+            value = if (disabledToolCount == 0) "all on" else "$disabledToolCount off",
+            onClick = onOpenToolPermissions
+        )
+        HairlineDivider()
+
+        SettingsActionRow(
+            label = "transcript",
+            value = "$transcriptCount",
+            onClick = onOpenTranscript
         )
         HairlineDivider()
     }

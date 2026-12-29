@@ -82,6 +82,7 @@ class VoicePreviewPlayer(
                 }
 
                 override fun onInputTranscription(text: String) {}
+                override fun onOutputTranscription(text: String) {}
                 override fun onToolCalls(calls: List<GeminiLiveClient.FunctionCallItem>) {}
                 override fun onGoAway() {}
 

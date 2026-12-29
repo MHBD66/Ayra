@@ -46,6 +46,30 @@ class JarvisPreferences(context: Context) {
     private val _isDarkThemeFlow = MutableStateFlow(isDarkTheme())
     val isDarkThemeFlow: StateFlow<Boolean> = _isDarkThemeFlow.asStateFlow()
 
+    private val _userNameFlow = MutableStateFlow(getUserName())
+    val userNameFlow: StateFlow<String> = _userNameFlow.asStateFlow()
+
+    private val _languageFlow = MutableStateFlow(getLanguage())
+    val languageFlow: StateFlow<String> = _languageFlow.asStateFlow()
+
+    private val _captionsEnabledFlow = MutableStateFlow(isCaptionsEnabled())
+    val captionsEnabledFlow: StateFlow<Boolean> = _captionsEnabledFlow.asStateFlow()
+
+    private val _screenControlEnabledFlow = MutableStateFlow(isScreenControlEnabled())
+    val screenControlEnabledFlow: StateFlow<Boolean> = _screenControlEnabledFlow.asStateFlow()
+
+    private val _typeTextEnabledFlow = MutableStateFlow(isTypeTextEnabled())
+    val typeTextEnabledFlow: StateFlow<Boolean> = _typeTextEnabledFlow.asStateFlow()
+
+    private val _openAppEnabledFlow = MutableStateFlow(isOpenAppEnabled())
+    val openAppEnabledFlow: StateFlow<Boolean> = _openAppEnabledFlow.asStateFlow()
+
+    private val _openUrlEnabledFlow = MutableStateFlow(isOpenUrlEnabled())
+    val openUrlEnabledFlow: StateFlow<Boolean> = _openUrlEnabledFlow.asStateFlow()
+
+    private val _callContactEnabledFlow = MutableStateFlow(isCallContactEnabled())
+    val callContactEnabledFlow: StateFlow<Boolean> = _callContactEnabledFlow.asStateFlow()
+
     fun getApiKey(): String? = securePrefs.getString(KEY_API_KEY, null)?.trim()?.ifBlank { null }
 
     fun setApiKey(rawKey: String) {
@@ -94,7 +118,64 @@ class JarvisPreferences(context: Context) {
 
     fun getUserName(): String = prefs.getString(KEY_USER_NAME, "")?.trim().orEmpty()
 
-    fun getLanguage(): String = prefs.getString(KEY_LANGUAGE, "auto")?.trim().orEmpty().ifBlank { "auto" }
+    fun setUserName(rawName: String) {
+        // Keep raw input so spaces can be typed; getUserName trims for the prompt.
+        prefs.edit().putString(KEY_USER_NAME, rawName).apply()
+        _userNameFlow.value = rawName
+    }
+
+    fun getLanguage(): String {
+        val saved = prefs.getString(KEY_LANGUAGE, "auto")?.trim().orEmpty().ifBlank { "auto" }
+        return if (saved in JarvisConstants.LANGUAGE_VALUES) saved else "auto"
+    }
+
+    fun setLanguage(language: String) {
+        if (language !in JarvisConstants.LANGUAGE_VALUES) return
+        prefs.edit().putString(KEY_LANGUAGE, language).apply()
+        _languageFlow.value = language
+    }
+
+    fun isCaptionsEnabled(): Boolean = prefs.getBoolean(KEY_CAPTIONS, true)
+
+    fun setCaptionsEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_CAPTIONS, enabled).apply()
+        _captionsEnabledFlow.value = enabled
+    }
+
+    fun isScreenControlEnabled(): Boolean = prefs.getBoolean(KEY_SCREEN_CONTROL, true)
+
+    fun setScreenControlEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SCREEN_CONTROL, enabled).apply()
+        _screenControlEnabledFlow.value = enabled
+    }
+
+    fun isTypeTextEnabled(): Boolean = prefs.getBoolean(KEY_TYPE_TEXT, true)
+
+    fun setTypeTextEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_TYPE_TEXT, enabled).apply()
+        _typeTextEnabledFlow.value = enabled
+    }
+
+    fun isOpenAppEnabled(): Boolean = prefs.getBoolean(KEY_OPEN_APP, true)
+
+    fun setOpenAppEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_OPEN_APP, enabled).apply()
+        _openAppEnabledFlow.value = enabled
+    }
+
+    fun isOpenUrlEnabled(): Boolean = prefs.getBoolean(KEY_OPEN_URL, true)
+
+    fun setOpenUrlEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_OPEN_URL, enabled).apply()
+        _openUrlEnabledFlow.value = enabled
+    }
+
+    fun isCallContactEnabled(): Boolean = prefs.getBoolean(KEY_CALL_CONTACT, true)
+
+    fun setCallContactEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_CALL_CONTACT, enabled).apply()
+        _callContactEnabledFlow.value = enabled
+    }
 
     fun hasShownBatteryPrompt(): Boolean = prefs.getBoolean(KEY_BATTERY_PROMPT_SHOWN, false)
 
@@ -125,6 +206,12 @@ class JarvisPreferences(context: Context) {
         private const val KEY_DARK_THEME = "dark_theme"
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_LANGUAGE = "language"
+        private const val KEY_CAPTIONS = "captions_enabled"
+        private const val KEY_SCREEN_CONTROL = "screen_control_enabled"
+        private const val KEY_TYPE_TEXT = "type_text_enabled"
+        private const val KEY_OPEN_APP = "open_app_enabled"
+        private const val KEY_OPEN_URL = "open_url_enabled"
+        private const val KEY_CALL_CONTACT = "call_contact_enabled"
         private const val KEY_BATTERY_PROMPT_SHOWN = "battery_prompt_shown"
     }
 }

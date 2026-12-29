@@ -8,6 +8,7 @@ import com.jarvis.assistant.audio.ChimePlayer
 import com.jarvis.assistant.audio.MicRecorder
 import com.jarvis.assistant.audio.PcmPlayer
 import com.jarvis.assistant.data.JarvisPreferences
+import com.jarvis.assistant.data.TranscriptEntry
 import com.jarvis.assistant.tools.ToolDispatcher
 import com.jarvis.assistant.ui.orb.OrbState
 import kotlinx.coroutines.CoroutineScope
@@ -31,7 +32,8 @@ class LiveVoiceSession(
     private val onAudioLevel: (Float) -> Unit,
     private val onPhoneTaskRunning: (Boolean) -> Unit,
     private val onError: (String) -> Unit,
-    private val onSessionFinished: () -> Unit
+    private val onSessionFinished: () -> Unit,
+    private val onTranscript: (TranscriptEntry) -> Unit
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -180,6 +182,14 @@ class LiveVoiceSession(
 
                 override fun onInputTranscription(text: String) {
                     markActivity()
+                    onTranscript(TranscriptEntry(TranscriptEntry.Role.USER, text.trim()))
+                }
+
+                override fun onOutputTranscription(text: String) {
+                    markActivity()
+                    if (text.isNotBlank()) {
+                        onTranscript(TranscriptEntry(TranscriptEntry.Role.ASSISTANT, text.trim()))
+                    }
                 }
 
                 override fun onToolCalls(calls: List<GeminiLiveClient.FunctionCallItem>) {

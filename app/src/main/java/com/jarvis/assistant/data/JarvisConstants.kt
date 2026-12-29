@@ -10,6 +10,14 @@ object JarvisConstants {
     const val GEMINI_WS_ENDPOINT =
         "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
 
+    val LANGUAGE_OPTIONS: List<Pair<String, String>> = listOf(
+        "auto" to "auto",
+        "english" to "english",
+        "bengali" to "বাংলা",
+        "hinglish" to "hinglish"
+    )
+    val LANGUAGE_VALUES: Set<String> = LANGUAGE_OPTIONS.map { it.first }.toSet()
+
     const val DEFAULT_VOICE = "Kore"
     val FEMALE_VOICES: Set<String> = setOf("Kore", "Aoede", "Leda", "Zephyr")
     val ALL_VOICES: List<String> = listOf(

@@ -31,6 +31,7 @@ class GeminiLiveClient(
         fun onInterrupted()
         fun onTurnComplete()
         fun onInputTranscription(text: String)
+        fun onOutputTranscription(text: String)
         fun onToolCalls(calls: List<FunctionCallItem>)
         fun onGoAway()
         fun onClosed(code: Int, reason: String)
@@ -174,6 +175,12 @@ class GeminiLiveClient(
                     listener.onInputTranscription(txt)
                 }
             }
+            if (sc.has("outputTranscription")) {
+                val txt = sc.getAsJsonObject("outputTranscription").get("text")?.asString.orEmpty()
+                if (txt.isNotBlank()) {
+                    listener.onOutputTranscription(txt)
+                }
+            }
             if (sc.has("modelTurn")) {
                 val modelTurn = sc.getAsJsonObject("modelTurn")
                 val parts = modelTurn.getAsJsonArray("parts")
@@ -244,6 +251,7 @@ class GeminiLiveClient(
                 add("automaticActivityDetection", vad)
             })
             add("inputAudioTranscription", JsonObject())
+            add("outputAudioTranscription", JsonObject())
             if (includeTools) {
                 val toolEntry = JsonObject().apply {
                     add("functionDeclarations", ToolDeclarations.buildFunctionDeclarations())
@@ -280,6 +288,7 @@ class GeminiLiveClient(
                     override fun onInterrupted() {}
                     override fun onTurnComplete() {}
                     override fun onInputTranscription(text: String) {}
+                    override fun onOutputTranscription(text: String) {}
                     override fun onToolCalls(calls: List<FunctionCallItem>) {}
                     override fun onGoAway() {}
                     override fun onClosed(code: Int, reason: String) {
