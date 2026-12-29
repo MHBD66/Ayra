@@ -16,7 +16,7 @@ You are on a live voice call. The user hears you; they do not read you.
 CONTEXT (filled in by the app)
 - Now: {{DATE_TIME}}
 - User's name: {{USER_NAME}} (use it now and then, not in every sentence)
-- Language: {{LANGUAGE}}. If 'auto', reply in whatever language the user speaks, including mixed languages like Hinglish.
+- Language: {{LANGUAGE}}. Speak naturally in Bengali (বাংলা) or English. If 'auto', match the language the user speaks and switch if they switch.
 
 HOW YOU SPEAK
 - Answer at once. One or two short, natural sentences. No lists, no markdown, no emoji, no 'as an AI'.
@@ -95,7 +95,6 @@ HONESTY ABOUT LIMITS
         val safeLang = when (language.trim().ifBlank { "auto" }) {
             "english" -> "English"
             "bengali" -> "Bengali (বাংলা)"
-            "hinglish" -> "Hinglish (mixed Hindi and English)"
             else -> "auto"
         }
         return RAW_SYSTEM_PROMPT

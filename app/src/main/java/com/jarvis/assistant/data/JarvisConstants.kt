@@ -13,8 +13,7 @@ object JarvisConstants {
     val LANGUAGE_OPTIONS: List<Pair<String, String>> = listOf(
         "auto" to "auto",
         "english" to "english",
-        "bengali" to "বাংলা",
-        "hinglish" to "hinglish"
+        "bengali" to "বাংলা"
     )
     val LANGUAGE_VALUES: Set<String> = LANGUAGE_OPTIONS.map { it.first }.toSet()
 
