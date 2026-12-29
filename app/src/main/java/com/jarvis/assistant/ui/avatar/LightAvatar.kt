@@ -25,14 +25,12 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.jarvis.assistant.ui.orb.OrbState
 import com.jarvis.assistant.ui.theme.LocalJarvisPalette
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.pow
 import kotlin.math.sin
 
 /**
@@ -462,7 +460,7 @@ private fun silhouetteHalfWidth(y: Float, male: Boolean): Float {
 
 
 private fun strokePx(widthPx: Float, cap: StrokeCap = StrokeCap.Butt, join: StrokeJoin = StrokeJoin.Miter): Stroke {
-    return Stroke(width = widthPx.dp, cap = cap, join = join)
+    return Stroke(width = widthPx, cap = cap, join = join)
 }
 
 private fun lerpF(a: Float, b: Float, t: Float): Float = a + (b - a) * t.coerceIn(0f, 1f)
