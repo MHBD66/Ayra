@@ -47,4 +47,12 @@
     <string name="ui_quick_actions">দ্রুত কাজ // অরব দীর্ঘ টিপুন</string>
     <string name="ui_cancel_task">কাজ বাতিল করুন</string>
     <string name="ui_clear_captions">ক্যাপশন মুছুন</string>
+
+    <string name="ui_avatar">অ্যাভাটার</string>
+    <string name="ui_avatar_subtitle">চারেক্টারের রূপ: নারী / পুরুষ / অর্ব</string>
+    <string name="ui_avatar_female">নারী</string>
+    <string name="ui_avatar_male">পুরুষ</string>
+    <string name="ui_avatar_orb">অর্ব</string>
+    <string name="ui_voice_female">নারী কণ্ঠ</string>
+    <string name="ui_voice_male">পুরুষ কণ্ঠ</string>
 </resources>

@@ -52,6 +52,9 @@ class JarvisPreferences(context: Context) {
     private val _reducedMotionFlow = MutableStateFlow(isReducedMotion())
     val reducedMotionFlow: StateFlow<Boolean> = _reducedMotionFlow.asStateFlow()
 
+    private val _avatarFlow = MutableStateFlow(getAvatar())
+    val avatarFlow: StateFlow<String> = _avatarFlow.asStateFlow()
+
     private val _userNameFlow = MutableStateFlow(getUserName())
     val userNameFlow: StateFlow<String> = _userNameFlow.asStateFlow()
 
@@ -106,6 +109,23 @@ class JarvisPreferences(context: Context) {
         if (voiceName !in JarvisConstants.ALL_VOICES) return
         prefs.edit().putString(KEY_VOICE, voiceName).apply()
         _voiceFlow.value = voiceName
+    }
+
+    fun getAvatar(): String {
+        val saved = prefs.getString(KEY_AVATAR, null)?.trim().orEmpty()
+        return if (saved in JarvisConstants.AVATAR_VALUES) saved else JarvisConstants.DEFAULT_AVATAR
+    }
+
+    /** Switches the character and pairs it with a matching-gender voice when needed. */
+    fun setAvatar(avatar: String) {
+        if (avatar !in JarvisConstants.AVATAR_VALUES) return
+        prefs.edit().putString(KEY_AVATAR, avatar).apply()
+        _avatarFlow.value = avatar
+        val voice = getVoice()
+        when (avatar) {
+            "female" -> if (voice in JarvisConstants.MALE_VOICES) setVoice("Kore")
+            "male" -> if (voice in JarvisConstants.FEMALE_VOICES) setVoice("Charon")
+        }
     }
 
     fun isWakeWordEnabled(): Boolean = prefs.getBoolean(KEY_WAKE_WORD, true)
@@ -230,6 +250,7 @@ class JarvisPreferences(context: Context) {
         private const val KEY_DARK_THEME = "dark_theme"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_REDUCED_MOTION = "reduced_motion"
+        private const val KEY_AVATAR = "avatar_mode"
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_LANGUAGE = "language"
         private const val KEY_CAPTIONS = "captions_enabled"

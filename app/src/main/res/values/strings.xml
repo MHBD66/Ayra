@@ -47,6 +47,14 @@
     <string name="ui_off">off</string>
     <string name="ui_all_on">all on</string>
 
+    <string name="ui_avatar">avatar</string>
+    <string name="ui_avatar_subtitle">character look: female / male / orb</string>
+    <string name="ui_avatar_female">female</string>
+    <string name="ui_avatar_male">male</string>
+    <string name="ui_avatar_orb">orb</string>
+    <string name="ui_voice_female">female voice</string>
+    <string name="ui_voice_male">male voice</string>
+
     <string name="ui_quick_actions">QUICK ACTIONS // LONG-PRESS ORB</string>
     <string name="ui_cancel_task">cancel task</string>
     <string name="ui_clear_captions">clear captions</string>

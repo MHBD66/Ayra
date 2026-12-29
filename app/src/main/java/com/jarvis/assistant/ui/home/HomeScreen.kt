@@ -38,6 +38,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jarvis.assistant.R
 import com.jarvis.assistant.data.TranscriptEntry
+import com.jarvis.assistant.ui.avatar.AvatarMode
+import com.jarvis.assistant.ui.avatar.LightAvatar
 import com.jarvis.assistant.ui.orb.JarvisOrb
 import com.jarvis.assistant.ui.orb.OrbState
 import com.jarvis.assistant.ui.theme.HudBackdrop
@@ -65,6 +67,8 @@ fun HomeScreen(
     wakeWordEnabled: Boolean,
     micGranted: Boolean,
     batteryExempt: Boolean,
+    avatarMode: AvatarMode,
+    onAvatarChange: (String) -> Unit,
     onOrbTap: () -> Unit,
     onOrbLongPress: () -> Unit,
     onCancelTask: () -> Unit,
@@ -156,19 +160,32 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    JarvisOrb(
-                        state = effectiveState,
-                        audioLevel = effectiveAudio,
-                        pulseEnabled = pulseEnabled,
-                        reducedMotion = reducedMotion,
-                        onClick = onOrbTap,
-                        onLongClick = {
-                            quickActionsVisible = true
-                            onOrbLongPress()
-                        }
-                    )
+                    val handleLongPress: () -> Unit = {
+                        quickActionsVisible = true
+                        onOrbLongPress()
+                    }
+                    if (avatarMode == AvatarMode.ORB) {
+                        JarvisOrb(
+                            state = effectiveState,
+                            audioLevel = effectiveAudio,
+                            pulseEnabled = pulseEnabled,
+                            reducedMotion = reducedMotion,
+                            onClick = onOrbTap,
+                            onLongClick = handleLongPress
+                        )
+                    } else {
+                        LightAvatar(
+                            mode = avatarMode,
+                            state = effectiveState,
+                            audioLevel = effectiveAudio,
+                            pulseEnabled = pulseEnabled,
+                            reducedMotion = reducedMotion,
+                            onClick = onOrbTap,
+                            onLongClick = handleLongPress
+                        )
+                    }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(if (avatarMode == AvatarMode.ORB) 24.dp else 8.dp))
 
                     Text(
                         text = statusText,
@@ -322,6 +339,44 @@ fun HomeScreen(
                     color = palette.secondary,
                     modifier = Modifier.padding(bottom = 10.dp)
                 )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AvatarMode.options.forEach { (value, _) ->
+                        val selected = avatarMode.value == value
+                        val display = when (value) {
+                            "female" -> stringResource(R.string.ui_avatar_female)
+                            "male" -> stringResource(R.string.ui_avatar_male)
+                            else -> stringResource(R.string.ui_avatar_orb)
+                        }
+                        Text(
+                            text = display,
+                            style = JarvisTypography.hudMono,
+                            color = if (selected) palette.background else palette.accent,
+                            modifier = Modifier
+                                .weight(1f)
+                                .background(if (selected) palette.accent else palette.surface)
+                                .border(
+                                    width = onePx,
+                                    color = if (selected) palette.accent else palette.divider
+                                )
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = {
+                                        quickActionsVisible = false
+                                        onAvatarChange(value)
+                                    }
+                                )
+                                .padding(vertical = 9.dp),
+                            textAlign = TextAlign.Center,
+                            maxLines = 1
+                        )
+                    }
+                }
                 QuickAction(stringResource(R.string.ui_cancel_task), palette.accent) {
                     quickActionsVisible = false
                     onCancelTask()

@@ -63,6 +63,14 @@ class JarvisController private constructor(context: Context) {
     private var activeSession: LiveVoiceSession? = null
     private var errorClearJob: Job? = null
 
+    fun setAvatar(avatar: String) {
+        val previousVoice = prefs.getVoice()
+        prefs.setAvatar(avatar)
+        if (prefs.getVoice() != previousVoice) {
+            activeSession?.requestVoiceReconnect()
+        }
+    }
+
     fun syncWakeWordServiceState() {
         val shouldRun = prefs.isWakeWordEnabled() && hasRecordAudioPermission()
         if (shouldRun) {

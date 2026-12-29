@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jarvis.assistant.R
 import com.jarvis.assistant.data.JarvisConstants
 import com.jarvis.assistant.service.JarvisAccessibilityService
+import com.jarvis.assistant.ui.avatar.AvatarMode
 import com.jarvis.assistant.ui.theme.JarvisTypography
 import com.jarvis.assistant.ui.theme.LocalJarvisPalette
 
@@ -54,6 +55,8 @@ fun SettingsScreen(
     themeMode: String,
     reducedMotion: Boolean,
     captionsEnabled: Boolean,
+    avatarMode: AvatarMode,
+    onAvatarChange: (String) -> Unit,
     disabledToolCount: Int,
     transcriptCount: Int,
     micGranted: Boolean,
@@ -128,6 +131,10 @@ fun SettingsScreen(
             value = selectedVoice.lowercase(),
             subtitle = stringResource(R.string.ui_voice_subtitle),
             onClick = onOpenVoicePicker
+        )
+        AvatarSelectorRow(
+            selected = avatarMode.value,
+            onSelect = onAvatarChange
         )
         SettingsToggleRow(
             label = stringResource(R.string.ui_captions),
@@ -291,6 +298,61 @@ private fun SettingsToggleRow(
             onCheckedChange = onCheckedChange,
             modifier = Modifier.padding(start = 12.dp)
         )
+    }
+    HairlineDivider()
+}
+
+@Composable
+private fun AvatarSelectorRow(
+    selected: String,
+    onSelect: (String) -> Unit
+) {
+    val palette = LocalJarvisPalette.current
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
+        Text(
+            text = stringResource(R.string.ui_avatar),
+            style = JarvisTypography.bodyLight,
+            color = palette.primary
+        )
+        Text(
+            text = stringResource(R.string.ui_avatar_subtitle),
+            style = JarvisTypography.hudMono,
+            color = palette.secondary,
+            modifier = Modifier.padding(top = 3.dp, bottom = 12.dp)
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            AvatarMode.options.forEach { (value, _) ->
+                val isSelected = value == selected
+                val display = when (value) {
+                    "female" -> stringResource(R.string.ui_avatar_female)
+                    "male" -> stringResource(R.string.ui_avatar_male)
+                    else -> stringResource(R.string.ui_avatar_orb)
+                }
+                Text(
+                    text = display,
+                    style = JarvisTypography.hudMono,
+                    color = if (isSelected) palette.background else palette.accent,
+                    modifier = Modifier
+                        .weight(1f)
+                        .background(if (isSelected) palette.accent else palette.surface)
+                        .border(
+                            width = with(LocalDensity.current) { 1.toDp() },
+                            color = if (isSelected) palette.accent else palette.divider
+                        )
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = { onSelect(value) }
+                        )
+                        .padding(vertical = 10.dp, horizontal = 4.dp),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
+                )
+            }
+        }
     }
     HairlineDivider()
 }

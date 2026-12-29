@@ -55,6 +55,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jarvis.assistant.service.JarvisController
+import com.jarvis.assistant.ui.avatar.AvatarMode
 import com.jarvis.assistant.ui.home.HomeScreen
 import com.jarvis.assistant.ui.settings.AccessibilityExplainerView
 import com.jarvis.assistant.ui.settings.ApiKeyEntryView
@@ -99,6 +100,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeMode by controller.prefs.themeModeFlow.collectAsState()
             val reducedMotion by controller.prefs.reducedMotionFlow.collectAsState()
+            val avatarValue by controller.prefs.avatarFlow.collectAsState()
+            val avatarMode = AvatarMode.from(avatarValue)
             val orbState by controller.orbState.collectAsState()
             val audioLevel by controller.audioLevel.collectAsState()
             val hasApiKey by controller.prefs.hasApiKeyFlow.collectAsState()
@@ -199,6 +202,10 @@ class MainActivity : ComponentActivity() {
                                 wakeWordEnabled = wakeWordEnabled,
                                 micGranted = micGranted,
                                 batteryExempt = batteryExempt,
+                                avatarMode = avatarMode,
+                                onAvatarChange = { value ->
+                                    controller.setAvatar(value)
+                                },
                                 onOrbTap = {
                                     view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                     controller.toggleManualSession()
@@ -224,6 +231,10 @@ class MainActivity : ComponentActivity() {
                                 themeMode = themeMode,
                                 reducedMotion = reducedMotion,
                                 captionsEnabled = captionsEnabled,
+                                avatarMode = avatarMode,
+                                onAvatarChange = { value ->
+                                    controller.setAvatar(value)
+                                },
                                 disabledToolCount = disabledToolCount,
                                 transcriptCount = transcript.size,
                                 micGranted = micGranted,

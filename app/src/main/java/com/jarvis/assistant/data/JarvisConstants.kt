@@ -24,6 +24,14 @@ object JarvisConstants {
     )
     val THEME_VALUES: Set<String> = THEME_OPTIONS.map { it.first }.toSet()
 
+    val AVATAR_OPTIONS: List<Pair<String, String>> = listOf(
+        "female" to "female",
+        "male" to "male",
+        "orb" to "orb"
+    )
+    val AVATAR_VALUES: Set<String> = AVATAR_OPTIONS.map { it.first }.toSet()
+    const val DEFAULT_AVATAR = "female"
+
     const val DEFAULT_VOICE = "Kore"
     val FEMALE_VOICES: Set<String> = setOf("Kore", "Aoede", "Leda", "Zephyr")
     val ALL_VOICES: List<String> = listOf(
@@ -36,4 +44,5 @@ object JarvisConstants {
         "Orus",
         "Zephyr"
     )
+    val MALE_VOICES: Set<String> = ALL_VOICES.toSet() - FEMALE_VOICES
 }

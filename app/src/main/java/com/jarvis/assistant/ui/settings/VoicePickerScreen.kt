@@ -33,7 +33,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.jarvis.assistant.R
 import com.jarvis.assistant.data.JarvisConstants
 import com.jarvis.assistant.data.JarvisPreferences
 import com.jarvis.assistant.live.VoicePreviewPlayer
@@ -109,6 +111,15 @@ fun VoicePickerScreen(
                             text = voice.lowercase(),
                             style = JarvisTypography.bodyLight,
                             color = if (isSelected) palette.primary else palette.secondary
+                        )
+                        Text(
+                            text = if (voice in JarvisConstants.FEMALE_VOICES) {
+                                stringResource(R.string.ui_voice_female)
+                            } else {
+                                stringResource(R.string.ui_voice_male)
+                            },
+                            style = JarvisTypography.hudMono,
+                            color = palette.secondary
                         )
                         if (isSelected) {
                             Text(
