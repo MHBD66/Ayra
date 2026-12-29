@@ -24,6 +24,10 @@ data class JarvisPalette(
     val primary: Color,
     val secondary: Color,
     val divider: Color,
+    val accent: Color,
+    val glow: Color,
+    val gridLine: Color,
+    val surface: Color,
     val isDark: Boolean
 )
 
@@ -32,6 +36,10 @@ val DarkJarvisPalette = JarvisPalette(
     primary = Color(0xFFFFFFFF),
     secondary = Color(0xFF808080),
     divider = Color(0xFF262626),
+    accent = Color(0xFFFFFFFF),
+    glow = Color(0xFF55FFFF),
+    gridLine = Color(0xFF141414),
+    surface = Color(0xFF0A0A0A),
     isDark = true
 )
 
@@ -40,7 +48,23 @@ val LightJarvisPalette = JarvisPalette(
     primary = Color(0xFF000000),
     secondary = Color(0xFF808080),
     divider = Color(0xFFD9D9D9),
+    accent = Color(0xFF000000),
+    glow = Color(0xFF00A8B5),
+    gridLine = Color(0xFFF0F0F0),
+    surface = Color(0xFFF7F7F7),
     isDark = false
+)
+
+val HudCyanPalette = JarvisPalette(
+    background = Color(0xFF03080D),
+    primary = Color(0xFFDCF9FF),
+    secondary = Color(0xFF6C9BA8),
+    divider = Color(0xFF15313C),
+    accent = Color(0xFF7DF9FF),
+    glow = Color(0xFF7DF9FF),
+    gridLine = Color(0xFF0D212B),
+    surface = Color(0xFF07131B),
+    isDark = true
 )
 
 val LocalJarvisPalette = staticCompositionLocalOf { DarkJarvisPalette }
@@ -66,14 +90,26 @@ object JarvisTypography {
         fontSize = 12.sp,
         letterSpacing = 2.4.sp
     )
+
+    val hudMono = TextStyle(
+        fontFamily = FontFamily.Monospace,
+        fontWeight = FontWeight.Normal,
+        fontSize = 10.sp,
+        letterSpacing = 2.0.sp
+    )
 }
 
 @Composable
 fun JarvisTheme(
-    isDark: Boolean,
+    themeMode: String,
     content: @Composable () -> Unit
 ) {
-    val palette = if (isDark) DarkJarvisPalette else LightJarvisPalette
+    val palette = when (themeMode) {
+        "white" -> LightJarvisPalette
+        "hud" -> HudCyanPalette
+        else -> DarkJarvisPalette
+    }
+    val isDark = palette.isDark
     val view = LocalView.current
 
     if (!view.isInEditMode) {
@@ -91,22 +127,22 @@ fun JarvisTheme(
 
     val materialColors = if (isDark) {
         darkColorScheme(
-            primary = palette.primary,
+            primary = palette.accent,
             onPrimary = palette.background,
             background = palette.background,
             onBackground = palette.primary,
-            surface = palette.background,
+            surface = palette.surface,
             onSurface = palette.primary,
             secondary = palette.secondary,
             outline = palette.divider
         )
     } else {
         lightColorScheme(
-            primary = palette.primary,
+            primary = palette.accent,
             onPrimary = palette.background,
             background = palette.background,
             onBackground = palette.primary,
-            surface = palette.background,
+            surface = palette.surface,
             onSurface = palette.primary,
             secondary = palette.secondary,
             outline = palette.divider

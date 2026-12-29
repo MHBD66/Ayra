@@ -1,9 +1,16 @@
 package com.jarvis.assistant.ui.settings
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,11 +19,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,8 +114,11 @@ fun VoicePickerScreen(
                             Text(
                                 text = "selected",
                                 style = JarvisTypography.statusMono,
-                                color = palette.secondary
+                                color = palette.accent
                             )
+                        }
+                        if (isPlaying) {
+                            PlayingIndicator()
                         }
                     }
 
@@ -137,6 +149,38 @@ fun VoicePickerScreen(
                 }
                 HairlineDivider()
             }
+        }
+    }
+}
+
+@Composable
+private fun PlayingIndicator() {
+    val palette = LocalJarvisPalette.current
+    val transition = rememberInfiniteTransition(label = "voice_preview")
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.height(16.dp)
+    ) {
+        for (i in 0 until 3) {
+            val barHeight by transition.animateFloat(
+                initialValue = 4f,
+                targetValue = 14f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(
+                        durationMillis = 360 + i * 110,
+                        easing = FastOutSlowInEasing
+                    ),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "voice_bar_$i"
+            )
+            Box(
+                modifier = Modifier
+                    .width(2.dp)
+                    .height(barHeight.dp)
+                    .background(palette.accent)
+            )
         }
     }
 }

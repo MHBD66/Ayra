@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_settings">সেটিংস</string>
+    <string name="ui_done">সম্পন্ন</string>
+    <string name="ui_back">ফিরে যান</string>
+    <string name="ui_settings_title">AYRA // সেটিংস</string>
+
+    <string name="ui_section_voice">০১ // কণ্ঠ ও ভাষা</string>
+    <string name="ui_section_phone">০২ // ফোন নিয়ন্ত্রণ</string>
+    <string name="ui_section_display">০৩ // ডিসপ্লে</string>
+    <string name="ui_section_system">০৪ // সিস্টেম</string>
+
+    <string name="ui_name">নাম</string>
+    <string name="ui_name_subtitle">আপনাকে কী নামে ডাকবে</string>
+    <string name="ui_not_set">সেট করা নেই</string>
+    <string name="ui_language">ভাষা</string>
+    <string name="ui_language_subtitle">বাংলা / ইংরেজি কণ্ঠ</string>
+    <string name="ui_voice">কণ্ঠস্বর</string>
+    <string name="ui_voice_subtitle">শুনতে ট্যাপ করুন</string>
+    <string name="ui_captions">লাইভ ক্যাপশন</string>
+    <string name="ui_captions_subtitle">হোম স্ক্রিনে কথোপকথন দেখান</string>
+
+    <string name="ui_wake_word">ওয়েক ওয়ার্ড</string>
+    <string name="ui_wake_word_subtitle">\"hey jarvis\" দিয়ে জাগান</string>
+    <string name="ui_accessibility">অ্যাক্সেসিবিলিটি</string>
+    <string name="ui_accessibility_subtitle">স্ক্রিন পড়া ও নিয়ন্ত্রণ</string>
+    <string name="ui_tool_permissions">টুল অনুমতি</string>
+    <string name="ui_tool_permissions_subtitle">প্রতিটি কাজের সুইচ ও লগ</string>
+
+    <string name="ui_theme">থিম</string>
+    <string name="ui_theme_subtitle">HUD-এর রঙের ধরন</string>
+    <string name="ui_reduced_motion">কম অ্যানিমেশন</string>
+    <string name="ui_reduced_motion_subtitle">অরবের স্পন্দন ও স্পার্ক বন্ধ করুন</string>
+
+    <string name="ui_api_key">API কী</string>
+    <string name="ui_api_key_subtitle">Gemini Live লগইন তথ্য</string>
+    <string name="ui_transcript">কথোপকথনের ইতিহাস</string>
+    <string name="ui_transcript_subtitle">সংরক্ষিত বার্তা</string>
+
+    <string name="ui_system_status">সিস্টেম স্ট্যাটাস</string>
+    <string name="ui_ready">প্রস্তুত</string>
+    <string name="ui_fix">ঠিক করুন</string>
+    <string name="ui_on">চালু</string>
+    <string name="ui_off">বন্ধ</string>
+    <string name="ui_all_on">সব চালু</string>
+
+    <string name="ui_quick_actions">দ্রুত কাজ // অরব দীর্ঘ টিপুন</string>
+    <string name="ui_cancel_task">কাজ বাতিল করুন</string>
+    <string name="ui_clear_captions">ক্যাপশন মুছুন</string>
+</resources>

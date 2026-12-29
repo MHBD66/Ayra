@@ -17,6 +17,13 @@ object JarvisConstants {
     )
     val LANGUAGE_VALUES: Set<String> = LANGUAGE_OPTIONS.map { it.first }.toSet()
 
+    val THEME_OPTIONS: List<Pair<String, String>> = listOf(
+        "black" to "black",
+        "white" to "white",
+        "hud" to "hud cyan"
+    )
+    val THEME_VALUES: Set<String> = THEME_OPTIONS.map { it.first }.toSet()
+
     const val DEFAULT_VOICE = "Kore"
     val FEMALE_VOICES: Set<String> = setOf("Kore", "Aoede", "Leda", "Zephyr")
     val ALL_VOICES: List<String> = listOf(

@@ -46,6 +46,12 @@ class JarvisPreferences(context: Context) {
     private val _isDarkThemeFlow = MutableStateFlow(isDarkTheme())
     val isDarkThemeFlow: StateFlow<Boolean> = _isDarkThemeFlow.asStateFlow()
 
+    private val _themeModeFlow = MutableStateFlow(getThemeMode())
+    val themeModeFlow: StateFlow<String> = _themeModeFlow.asStateFlow()
+
+    private val _reducedMotionFlow = MutableStateFlow(isReducedMotion())
+    val reducedMotionFlow: StateFlow<Boolean> = _reducedMotionFlow.asStateFlow()
+
     private val _userNameFlow = MutableStateFlow(getUserName())
     val userNameFlow: StateFlow<String> = _userNameFlow.asStateFlow()
 
@@ -109,11 +115,29 @@ class JarvisPreferences(context: Context) {
         _wakeWordEnabledFlow.value = enabled
     }
 
-    fun isDarkTheme(): Boolean = prefs.getBoolean(KEY_DARK_THEME, true)
+    fun isDarkTheme(): Boolean = getThemeMode() != "white"
 
-    fun setDarkTheme(isDark: Boolean) {
-        prefs.edit().putBoolean(KEY_DARK_THEME, isDark).apply()
-        _isDarkThemeFlow.value = isDark
+    fun getThemeMode(): String {
+        val saved = prefs.getString(KEY_THEME_MODE, null)?.trim().orEmpty()
+        if (saved in JarvisConstants.THEME_VALUES) return saved
+        return if (prefs.getBoolean(KEY_DARK_THEME, true)) "black" else "white"
+    }
+
+    fun setThemeMode(mode: String) {
+        if (mode !in JarvisConstants.THEME_VALUES) return
+        prefs.edit().putString(KEY_THEME_MODE, mode).apply()
+        _themeModeFlow.value = mode
+        _isDarkThemeFlow.value = mode != "white"
+    }
+
+    @Deprecated("Use setThemeMode instead", ReplaceWith("setThemeMode(if (isDark) \"black\" else \"white\")"))
+    fun setDarkTheme(isDark: Boolean) = setThemeMode(if (isDark) "black" else "white")
+
+    fun isReducedMotion(): Boolean = prefs.getBoolean(KEY_REDUCED_MOTION, false)
+
+    fun setReducedMotion(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_REDUCED_MOTION, enabled).apply()
+        _reducedMotionFlow.value = enabled
     }
 
     fun getUserName(): String = prefs.getString(KEY_USER_NAME, "")?.trim().orEmpty()
@@ -204,6 +228,8 @@ class JarvisPreferences(context: Context) {
         private const val KEY_VOICE = "selected_voice"
         private const val KEY_WAKE_WORD = "wake_word_enabled"
         private const val KEY_DARK_THEME = "dark_theme"
+        private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_REDUCED_MOTION = "reduced_motion"
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_LANGUAGE = "language"
         private const val KEY_CAPTIONS = "captions_enabled"

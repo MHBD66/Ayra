@@ -2,4 +2,52 @@
 <resources>
     <string name="app_name">Jarvis</string>
     <string name="accessibility_service_description">Lets Jarvis read on-screen elements and perform taps, text entry, and scrolling when you ask for phone control.</string>
+
+    <string name="ui_settings">settings</string>
+    <string name="ui_done">done</string>
+    <string name="ui_back">back</string>
+    <string name="ui_settings_title">AYRA // SETTINGS</string>
+
+    <string name="ui_section_voice">01 // VOICE &amp; SPEECH</string>
+    <string name="ui_section_phone">02 // PHONE CONTROL</string>
+    <string name="ui_section_display">03 // DISPLAY</string>
+    <string name="ui_section_system">04 // SYSTEM</string>
+
+    <string name="ui_name">name</string>
+    <string name="ui_name_subtitle">how Ayra addresses you</string>
+    <string name="ui_not_set">not set</string>
+    <string name="ui_language">language</string>
+    <string name="ui_language_subtitle">Bangla / English voice</string>
+    <string name="ui_voice">voice</string>
+    <string name="ui_voice_subtitle">tap a voice to preview</string>
+    <string name="ui_captions">captions</string>
+    <string name="ui_captions_subtitle">live transcript on home screen</string>
+
+    <string name="ui_wake_word">wake word</string>
+    <string name="ui_wake_word_subtitle">\"hey jarvis\" standby listening</string>
+    <string name="ui_accessibility">accessibility</string>
+    <string name="ui_accessibility_subtitle">screen reading &amp; control</string>
+    <string name="ui_tool_permissions">tool permissions</string>
+    <string name="ui_tool_permissions_subtitle">per-action switches &amp; audit log</string>
+
+    <string name="ui_theme">theme</string>
+    <string name="ui_theme_subtitle">accent mode for the HUD</string>
+    <string name="ui_reduced_motion">reduced motion</string>
+    <string name="ui_reduced_motion_subtitle">disable orb pulses &amp; sparks</string>
+
+    <string name="ui_api_key">api key</string>
+    <string name="ui_api_key_subtitle">Gemini Live credentials</string>
+    <string name="ui_transcript">transcript</string>
+    <string name="ui_transcript_subtitle">conversation history</string>
+
+    <string name="ui_system_status">SYSTEM STATUS</string>
+    <string name="ui_ready">READY</string>
+    <string name="ui_fix">FIX</string>
+    <string name="ui_on">on</string>
+    <string name="ui_off">off</string>
+    <string name="ui_all_on">all on</string>
+
+    <string name="ui_quick_actions">QUICK ACTIONS // LONG-PRESS ORB</string>
+    <string name="ui_cancel_task">cancel task</string>
+    <string name="ui_clear_captions">clear captions</string>
 </resources>

@@ -71,16 +71,17 @@ fun SettingsTopBar(
 @Composable
 fun MonochromeSwitch(
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalJarvisPalette.current
     val onePx = with(LocalDensity.current) { 1.toDp() }
     Box(
-        modifier = Modifier
+        modifier = modifier
             .width(42.dp)
             .height(22.dp)
-            .border(onePx, if (checked) palette.primary else palette.secondary)
-            .background(if (checked) palette.primary else palette.background)
+            .border(onePx, if (checked) palette.accent else palette.secondary)
+            .background(if (checked) palette.accent else palette.background)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null

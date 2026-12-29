@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -18,6 +19,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +37,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,9 +45,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.jarvis.assistant.service.JarvisController
 import com.jarvis.assistant.ui.home.HomeScreen
 import com.jarvis.assistant.ui.settings.AccessibilityExplainerView
@@ -82,11 +92,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         controller = JarvisController.getInstance(applicationContext)
         requestStartupPermissions()
 
         setContent {
-            val isDark by controller.prefs.isDarkThemeFlow.collectAsState()
+            val themeMode by controller.prefs.themeModeFlow.collectAsState()
+            val reducedMotion by controller.prefs.reducedMotionFlow.collectAsState()
             val orbState by controller.orbState.collectAsState()
             val audioLevel by controller.audioLevel.collectAsState()
             val hasApiKey by controller.prefs.hasApiKeyFlow.collectAsState()
@@ -103,6 +115,46 @@ class MainActivity : ComponentActivity() {
             val callContact by controller.prefs.callContactEnabledFlow.collectAsState()
             val transcript by controller.transcript.collectAsState()
             val transientError by controller.transientError.collectAsState()
+
+            val context = LocalContext.current
+            val view = LocalView.current
+            val lifecycleOwner = LocalLifecycleOwner.current
+            val powerManager = remember {
+                context.getSystemService(Context.POWER_SERVICE) as PowerManager
+            }
+            var micGranted by remember {
+                mutableStateOf(
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED
+                )
+            }
+            var notificationsGranted by remember {
+                mutableStateOf(
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+                        PackageManager.PERMISSION_GRANTED
+                )
+            }
+            var batteryExempt by remember {
+                mutableStateOf(powerManager.isIgnoringBatteryOptimizations(context.packageName))
+            }
+
+            DisposableEffect(lifecycleOwner, context) {
+                val observer = LifecycleEventObserver { _, event ->
+                    if (event == Lifecycle.Event.ON_RESUME) {
+                        micGranted = ContextCompat.checkSelfPermission(
+                            context, Manifest.permission.RECORD_AUDIO
+                        ) == PackageManager.PERMISSION_GRANTED
+                        notificationsGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                            ContextCompat.checkSelfPermission(
+                                context, Manifest.permission.POST_NOTIFICATIONS
+                            ) == PackageManager.PERMISSION_GRANTED
+                        batteryExempt = powerManager.isIgnoringBatteryOptimizations(context.packageName)
+                    }
+                }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+            }
 
             val disabledToolCount = listOf(
                 screenControl, typeText, openApp, openUrl, callContact
@@ -123,13 +175,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            JarvisTheme(isDark = isDark) {
+            JarvisTheme(themeMode = themeMode) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     AnimatedContent(
                         targetState = route,
                         transitionSpec = {
-                            fadeIn(animationSpec = tween(220)) togetherWith
-                                fadeOut(animationSpec = tween(180))
+                            (fadeIn(animationSpec = tween(220)) +
+                                scaleIn(initialScale = 0.96f, animationSpec = tween(220))) togetherWith
+                                (fadeOut(animationSpec = tween(160)) +
+                                    scaleOut(targetScale = 1.03f, animationSpec = tween(160)))
                         },
                         label = "jarvis_nav"
                     ) { currentRoute ->
@@ -141,7 +195,23 @@ class MainActivity : ComponentActivity() {
                                 transientError = transientError,
                                 captionsEnabled = captionsEnabled,
                                 transcript = transcript,
-                                onOrbTap = { controller.toggleManualSession() },
+                                reducedMotion = reducedMotion,
+                                wakeWordEnabled = wakeWordEnabled,
+                                micGranted = micGranted,
+                                batteryExempt = batteryExempt,
+                                onOrbTap = {
+                                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                    controller.toggleManualSession()
+                                },
+                                onOrbLongPress = {
+                                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                },
+                                onCancelTask = { controller.cancelActiveTask() },
+                                onToggleWakeWord = { enabled ->
+                                    controller.prefs.setWakeWordEnabled(enabled)
+                                    controller.syncWakeWordServiceState()
+                                },
+                                onClearTranscript = { controller.clearTranscript() },
                                 onOpenSettings = { route = Route.SETTINGS }
                             )
 
@@ -151,10 +221,14 @@ class MainActivity : ComponentActivity() {
                                 language = language,
                                 selectedVoice = selectedVoice,
                                 wakeWordEnabled = wakeWordEnabled,
-                                isDarkTheme = isDark,
+                                themeMode = themeMode,
+                                reducedMotion = reducedMotion,
                                 captionsEnabled = captionsEnabled,
                                 disabledToolCount = disabledToolCount,
                                 transcriptCount = transcript.size,
+                                micGranted = micGranted,
+                                notificationsGranted = notificationsGranted,
+                                batteryExempt = batteryExempt,
                                 onBack = { route = Route.HOME },
                                 onOpenApiKey = { route = Route.API_KEY },
                                 onOpenIdentity = { route = Route.IDENTITY },
@@ -163,12 +237,17 @@ class MainActivity : ComponentActivity() {
                                     controller.prefs.setWakeWordEnabled(enabled)
                                     controller.syncWakeWordServiceState()
                                 },
-                                onToggleTheme = { dark ->
-                                    controller.prefs.setDarkTheme(dark)
+                                onThemeModeChange = { mode ->
+                                    controller.prefs.setThemeMode(mode)
+                                },
+                                onToggleReducedMotion = { enabled ->
+                                    controller.prefs.setReducedMotion(enabled)
                                 },
                                 onToggleCaptions = { enabled ->
                                     controller.prefs.setCaptionsEnabled(enabled)
                                 },
+                                onRequestRuntimePermissions = { requestStartupPermissions() },
+                                onOpenBatterySettings = { openBatteryExemptionSettings() },
                                 onOpenPhoneControlExplainer = {
                                     route = Route.ACCESSIBILITY_EXPLAINER
                                 },
