@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.jarvis.assistant.ui.orb.OrbState
 import com.jarvis.assistant.ui.theme.LocalJarvisPalette
 import kotlin.math.PI
