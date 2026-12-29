@@ -106,14 +106,18 @@ class ToolDispatcher(
             return fail("tool_disabled", "Screen control is off in tool permissions.")
         }
         return when (name) {
-            "type_text" if !prefs.isTypeTextEnabled() ->
+            "type_text" -> if (!prefs.isTypeTextEnabled()) {
                 fail("tool_disabled", "Text entry is off in tool permissions.")
-            "open_app" if !prefs.isOpenAppEnabled() ->
+            } else null
+            "open_app" -> if (!prefs.isOpenAppEnabled()) {
                 fail("tool_disabled", "Opening apps is off in tool permissions.")
-            "open_url" if !prefs.isOpenUrlEnabled() ->
+            } else null
+            "open_url" -> if (!prefs.isOpenUrlEnabled()) {
                 fail("tool_disabled", "Opening links is off in tool permissions.")
-            "call_contact" if !prefs.isCallContactEnabled() ->
+            } else null
+            "call_contact" -> if (!prefs.isCallContactEnabled()) {
                 fail("tool_disabled", "Calling contacts is off in tool permissions.")
+            } else null
             else -> null
         }
     }
