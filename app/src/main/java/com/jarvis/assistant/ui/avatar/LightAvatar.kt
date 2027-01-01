@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.jarvis.assistant.ui.orb.OrbState
 import com.jarvis.assistant.ui.theme.LocalJarvisPalette
 import kotlin.math.PI
@@ -227,7 +228,7 @@ fun LightAvatar(
         )
 
         // 6) Hair.
-        drawHair(male, lightColor, hotColor, w, h, cx, faceCy, motion, glowBoost)
+        drawHair(male, lightColor, hotColor, glowColor, w, h, cx, faceCy, motion, glowBoost)
 
         // 7) Face features: eyes + mouth.
         val eyeY = faceCy - h * 0.018f
@@ -450,6 +451,7 @@ private fun DrawScope.drawHair(
     male: Boolean,
     lightColor: Color,
     hotColor: Color,
+    glowColor: Color,
     w: Float,
     h: Float,
     cx: Float,
