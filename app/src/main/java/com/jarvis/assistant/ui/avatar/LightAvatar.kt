@@ -52,8 +52,8 @@ fun LightAvatar(
     audioLevel: Float,
     pulseEnabled: Boolean = true,
     reducedMotion: Boolean = false,
-    width: Dp = 260.dp,
-    height: Dp = 356.dp,
+    width: Dp = 280.dp,
+    height: Dp = 384.dp,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
