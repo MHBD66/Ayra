@@ -365,7 +365,6 @@ fun LightAvatar(
 
 
 /** Gendered body silhouette. */
-@Composable
 private fun DrawScope.drawBodyGendered(
     male: Boolean,
     lightColor: Color,
@@ -446,7 +445,6 @@ private fun DrawScope.drawBodyGendered(
 }
 
 /** Hair strands around the head. */
-@Composable
 private fun DrawScope.drawHair(
     male: Boolean,
     lightColor: Color,
