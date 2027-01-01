@@ -52,8 +52,8 @@ fun LightAvatar(
     audioLevel: Float,
     pulseEnabled: Boolean = true,
     reducedMotion: Boolean = false,
-    width: Dp = 220.dp,
-    height: Dp = 300.dp,
+    width: Dp = 260.dp,
+    height: Dp = 356.dp,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -174,11 +174,11 @@ fun LightAvatar(
         )
 
         // 2) Rotating dashed tick-ring around the figure (Stonic call HUD).
-        val ringR = w * (0.455f + 0.008f * sin(elapsed * 1.2f) * motion)
+        val ringR = w * (0.445f + 0.008f * sin(elapsed * 1.2f) * motion)
         val tickCount = 64
         val ringCx = cx
         val ringCy = h * 0.42f
-        val ringColor = glow.copy(alpha = (0.20f + glowBoost * 0.28f).coerceIn(0f, 0.55f))
+        val ringColor = glow.copy(alpha = (0.13f + glowBoost * 0.22f).coerceIn(0f, 0.42f))
         for (i in 0 until tickCount) {
             val a = ((i.toFloat() / tickCount) * 360f + ringPhase * 0.35f) * (PI.toFloat() / 180f)
             val major = i % 8 == 0
